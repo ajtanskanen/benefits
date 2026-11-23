@@ -1863,7 +1863,7 @@ class Benefits():
         
         if self.vaihtuva_tyelmaksu:
             self.laske_vaihtuva_tyoelakemaksu(p['ika'])
-        
+
         tulot=palkkatulot+muuttulot+elaketulot
     
         # vähennetään sosiaaliturvamaksut
@@ -2883,6 +2883,7 @@ class Benefits():
         q[puoliso+'perustulo_netto']=0
         q[puoliso+'perustulo_nettonetto']=0
         q[puoliso+'joustava_hoitoraha']=0
+        q[puoliso+'työmatka'] = 0
         
         if 'lapsikorotus_lapsia' not in p:
             p['lapsikorotus_lapsia']=p['lapsia']
@@ -2960,6 +2961,7 @@ class Benefits():
                 else: # työssä
                     if self.include_joustavahoitoraha:
                         q[puoliso+'joustava_hoitoraha']=self.joustavahoitoraha(p[alku+'tyoaika'],p['lapsia_alle_3v'])
+                    q[puoliso+'työmatka'] = min(50,p[alku+'t'])
         else:
             q[puoliso+'kokoelake']=0
             q[puoliso+'opintotuki']=0
@@ -2991,6 +2993,7 @@ class Benefits():
         q[omat+'kansanelake']=0
         q[omat+'takuuelake']=0
         q[omat+'joustava_hoitoraha']=0
+        q[omat+'työmatka']=0
         
         if p[alku+'elakkeella']<1 and p[alku+'alive']>0:
             q[omat+'palkkatulot_eielakkeella']=p[alku+'t']
@@ -3079,6 +3082,7 @@ class Benefits():
             else: # työssä
                 if self.include_joustavahoitoraha:
                     q[omat+'joustava_hoitoraha']=self.joustavahoitoraha(p[alku+'tyoaika'],p['lapsia_alle_3v'])
+                q[omat+'työmatka'] = min(50,p[alku+'t'])
 
         return q        
         
@@ -3149,7 +3153,7 @@ class Benefits():
         return q
         
     def laske_tulot_v3(self,p: dict,tt_alennus=0,include_takuuelake: bool=True,omat: str='omat_',omatalku: str='',puoliso: str='puoliso_',puolisoalku: str='puoliso_',
-        include_alv: bool=True,split_costs: bool=True,set_equal: bool=False,add_kansanelake: bool=True):
+        include_alv: bool=True,split_costs: bool=True,set_equal: bool=False,add_kansanelake: bool=True,include_commuting: bool=False):
         '''
         v4:ää varten tehty tulonlaskenta
         - eroteltu paremmin omat ja puolison tulot ja etuudet 
@@ -3191,7 +3195,7 @@ class Benefits():
             q[puoliso+'ptel'],q[puoliso+'sairausvakuutusmaksu'],q[puoliso+'tyotvakmaksu'],q[puoliso+'tyel_kokomaksu'],q[puoliso+'ylevero']=\
                 self.verotus(q[puoliso+'palkkatulot'],
                     q[puoliso+'tyotpvraha']+q[puoliso+'aitiyspaivaraha']+q[puoliso+'isyyspaivaraha']+q[puoliso+'kotihoidontuki']+q[puoliso+'sairauspaivaraha']+q[puoliso+'opintotuki'],
-                    q[puoliso+'kokoelake'],0,p,alku=puoliso,yksinhuoltaja=0) # onko oikein että lapsia 0 tässä????
+                    q[puoliso+'kokoelake'],0,p,alku=puoliso,yksinhuoltaja=0)
             _,q[puoliso+'verot_ilman_etuuksia'],_,_,_,_,_,_,_,_,_,_,_,_,_=self.verotus(q[puoliso+'palkkatulot'],0,0,0,p,alku=puoliso,yksinhuoltaja=0)
             if q[puoliso+'kokoelake']>0:
                 _,q[puoliso+'verot_vain_elake'],_,_,_,_,_,_,_,_,_,_,_,_,_=self.verotus(0,0,q[puoliso+'kokoelake'],lapsia,p,alku=puoliso,yksinhuoltaja=0)
@@ -3298,19 +3302,19 @@ class Benefits():
         # sisältää sekä omat että puolison tulot ja menot
         kateen=q['opintotuki']+q['kokoelake']+q['palkkatulot']+q['aitiyspaivaraha']+q['isyyspaivaraha']\
             +q['kotihoidontuki']+q['asumistuki']+q['toimeentulotuki']+q['tyotpvraha']+q['elatustuki']\
-            -q['verot']-q['pvhoito']+q['lapsilisa']+q['sairauspaivaraha']
+            -q['verot']-q['pvhoito']+q['lapsilisa']+q['sairauspaivaraha']-q[omat+'työmatka']-q[puoliso+'työmatka']
 
         brutto_omat=q[omat+'opintotuki']+q[omat+'kokoelake']+q[omat+'palkkatulot']+q[omat+'aitiyspaivaraha']\
             +q[omat+'isyyspaivaraha']+q[omat+'kotihoidontuki']+\
             +q[omat+'tyotpvraha']+q[omat+'elatustuki']+q[omat+'sairauspaivaraha']
-        kateen_omat=brutto_omat-q[omat+'verot']
+        kateen_omat=brutto_omat-q[omat+'verot']-q[omat+'työmatka']
         etuusnetto_omat=brutto_omat-q[omat+'palkkatulot']-(q[omat+'verot']-q[omat+'verot_ilman_etuuksia'])
                 
         if aikuisia>1:
             brutto_puoliso=q[puoliso+'opintotuki']+q[puoliso+'kokoelake']+q[puoliso+'palkkatulot']+q[puoliso+'aitiyspaivaraha']\
                 +q[puoliso+'isyyspaivaraha']+q[puoliso+'kotihoidontuki']\
                 +q[puoliso+'tyotpvraha']+q[puoliso+'elatustuki']+q[puoliso+'sairauspaivaraha']
-            kateen_puoliso=brutto_puoliso-q[puoliso+'verot']
+            kateen_puoliso=brutto_puoliso-q[puoliso+'verot']-q[puoliso+'työmatka']
             etuusnetto_puoliso=brutto_puoliso-q[puoliso+'palkkatulot']-(q[puoliso+'verot']-q[puoliso+'verot_ilman_etuuksia'])
         else:
             brutto_puoliso=0
@@ -3321,7 +3325,6 @@ class Benefits():
         q['etuustulo_netto']=q['tyotpvraha']+q['opintotuki']+q['aitiyspaivaraha']+q['isyyspaivaraha']+q['kotihoidontuki']+q['asumistuki']\
             +q['toimeentulotuki']+q['kokoelake']+q['elatustuki']+q['lapsilisa']+q['sairauspaivaraha']\
             -(q['pvhoito']-q['pvhoito_ilman_etuuksia'])-(q['verot']-q['verot_ilman_etuuksia'])
-        #q['etuustulo_nettonetto']=q['etuustulo_netto']-(q['pvhoito']-q['pvhoito_ilman_etuuksia'])
             
         asumismeno=p['asumismenot_asumistuki']
         q['asumismeno']=asumismeno
@@ -3442,7 +3445,7 @@ class Benefits():
                 etuusnetto_puoliso += (-r2*(q['alv']+q['pvhoito']))*(1-suhde)
                 kateen_puoliso += (-q['alv']-q['pvhoito'])*(1-suhde)
                 puoliso_alv = q['alv']*(1-suhde)*r2
-                q[puoliso+'palkkatulot_nettonetto']+=-(1-r2)*q['alv']*(1-suhde)
+                q[puoliso+'palkkatulot_nettonetto'] += -(1-r2)*q['alv']*(1-suhde)
                 q[puoliso+'toimeentulotuki_nettonetto']=q[puoliso+'toimeentulotuki']-r_t_e*puoliso_alv
                 q[puoliso+'asumistuki_nettonetto']=q[puoliso+'asumistuki']-r_a_e*puoliso_alv
                 q[puoliso+'tyotpvraha_nettonetto']+=-r_tt_e*puoliso_alv
@@ -3455,16 +3458,16 @@ class Benefits():
                 q[puoliso+'alv']=q['alv']*(1-suhde)
 
                 if set_equal:
-                    puolet=0.5*(kateen_omat+kateen_puoliso)
-                    kateen_omat=puolet
-                    kateen_puoliso=puolet
+                    puolet = 0.5*(kateen_omat+kateen_puoliso)
+                    kateen_omat = puolet
+                    kateen_puoliso = puolet
             
                 #if kateen_puoliso<1e-6:
                 #    print(kateen_omat,kateen_puoliso)
             else:
-                kateen_omat+=q['asumistuki']+q['lapsilisa']+q['toimeentulotuki']
-                brutto_omat+=q['asumistuki']+q['lapsilisa']+q['toimeentulotuki']
-                etuusnetto_omat+=q['asumistuki']+q['lapsilisa']+q['toimeentulotuki']
+                kateen_omat += q['asumistuki']+q['lapsilisa']+q['toimeentulotuki']
+                brutto_omat += q['asumistuki']+q['lapsilisa']+q['toimeentulotuki']
+                etuusnetto_omat += q['asumistuki']+q['lapsilisa']+q['toimeentulotuki']
                 if kateen_omat>0:
                     r2=etuusnetto_omat/kateen_omat
                 else:
@@ -3575,9 +3578,9 @@ class Benefits():
                 q[omat+'asumistuki']=q['asumistuki']*suhde
                 q[omat+'lapsilisa']=q['lapsilisa']*suhde
             else:
-                kateen_omat+=q['asumistuki']+q['lapsilisa']+q['toimeentulotuki']
-                brutto_omat+=q['asumistuki']+q['lapsilisa']+q['toimeentulotuki']
-                etuusnetto_omat+=q['asumistuki']+q['lapsilisa']+q['toimeentulotuki']
+                kateen_omat += q['asumistuki']+q['lapsilisa']+q['toimeentulotuki']
+                brutto_omat += q['asumistuki']+q['lapsilisa']+q['toimeentulotuki']
+                etuusnetto_omat += q['asumistuki']+q['lapsilisa']+q['toimeentulotuki']
                 if kateen_omat>0:
                     r2=etuusnetto_omat/kateen_omat
                 else:

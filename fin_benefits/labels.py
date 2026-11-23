@@ -70,7 +70,7 @@ class Labels():
             labels['pois siirtyneiden osuus']='proportion of those moved away'
             labels['Naiset']='Women'
             labels['Miehet']='Men'
-            labels['työssä']="Employed"
+            labels['työssä']="Full-time work"
             labels['työttömänä']="Unemployed"
             labels['eläkkeellä']="Retired"
             labels['Verot [euroa]']='Taxes [euroa]'
