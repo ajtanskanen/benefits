@@ -89,6 +89,7 @@ class Labels():
             labels['Työttömyys [%]']='Unemployment [%]'
             labels['Osatyön osuus %']='Part-time work [%]'
             labels['äitiysvapaa']="mother's leave"
+            labels['äitiysvapaa ei työsuhdetta']="mother's leave, no job"
             labels['isyysvapaa']="father's leave"
             labels['khtuki']='child home care'
             labels['tyött']='unemployed'
@@ -197,6 +198,7 @@ class Labels():
             labels['Työttömyys [%]']='Työttömyys [%]'
             labels['Osatyön osuus %']='Osatyön osuus työnteosta [%]'
             labels['äitiysvapaa']='äitiysvapaa'
+            labels['äitiysvapaa ei työsuhdetta']='äitiysvapaa, ei työsuhdetta'
             labels['isyysvapaa']='isyysvapaa'
             labels['khtuki']='khtuki'
             labels['tyött']='tyött'
