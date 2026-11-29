@@ -5890,6 +5890,7 @@ class Benefits():
         '''
         korvataan etuusfunktiot oikeiden vuosien etuusfunktioilla
         '''
+        self.year=vuosi # vuosikohtaiset haarat (esim. ansiopäivärahan taitekohta) lukevat self.year:n
         debug=False
         if vuosi==2019:
             self.laske_kansanelake=self.laske_kansanelake2019
